@@ -36,7 +36,7 @@ export function isAnyDebridEnabled(): boolean {
 /**
  * Debrid a link using the first available service
  * Tries each enabled service in order until one succeeds
- * Returns the original link if all services fail
+ * Throws with every service's error if none of them can unlock the link
  */
 export async function debridLink(link: string): Promise<string> {
   const enabledServices = getEnabledDebridServices();
@@ -46,6 +46,7 @@ export async function debridLink(link: string): Promise<string> {
     return link;
   }
 
+  const failures: string[] = [];
   for (const service of enabledServices) {
     try {
       const debridedLink = await service.debridLink(link);
@@ -53,14 +54,17 @@ export async function debridLink(link: string): Promise<string> {
         console.log(`[Debrid] Successfully debrided with ${service.name}`);
         return debridedLink;
       }
+      failures.push(`${service.name}: returned the original link`);
     } catch (error: any) {
       console.warn(`[Debrid] ${service.name} failed: ${error.message}`);
+      failures.push(`${service.name}: ${error.message}`);
       // Continue to next service
     }
   }
 
-  console.warn('[Debrid] All services failed, returning original link');
-  return link;
+  // The hoster link is a web page, not a file: falling back to it only hides the real error
+  console.warn('[Debrid] All services failed');
+  throw new Error(failures.join('; '));
 }
 
 /**
