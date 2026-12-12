@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BookysScraper } from '../src/scrapers/bookys.js';
+import { BookysScraper, selectSearchItems } from '../src/scrapers/bookys.js';
 
 const BASE = 'https://www7.bookys-ebooks.com';
 
@@ -41,5 +41,27 @@ describe('BookysScraper.parseListPage', () => {
 
   it('returns nothing for a Cloudflare challenge page', () => {
     expect(parse('<html><head><title>Just a moment...</title></head><body></body></html>')).toEqual([]);
+  });
+});
+
+describe('selectSearchItems', () => {
+  const item = (path: string) => ({ title: path, pageUrl: `${BASE}${path}` });
+
+  it('keeps item pages from every section, not only journaux', () => {
+    const items = [
+      item('/journaux/364600-le-figaro'),
+      item('/romans/31533-jules-verne-le-tour-du-monde-en-80-jours'),
+      item('/bd/50000-asterix'),
+    ];
+    expect(selectSearchItems(items).map(i => i.title)).toEqual([
+      '/journaux/364600-le-figaro',
+      '/bd/50000-asterix',
+      '/romans/31533-jules-verne-le-tour-du-monde-en-80-jours',
+    ]);
+  });
+
+  it('drops links that are not item pages', () => {
+    const items = [item('/journaux/new'), item('/romans'), item('/search?q=verne'), item('/romans/12-ok')];
+    expect(selectSearchItems(items).map(i => i.title)).toEqual(['/romans/12-ok']);
   });
 });
