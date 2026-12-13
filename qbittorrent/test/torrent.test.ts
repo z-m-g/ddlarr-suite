@@ -8,6 +8,7 @@ import {
   extractLinkFromTorrentBuffer,
   extractNameFromTorrentBuffer,
   extractSizeFromTorrentBuffer,
+  fetchTorrentFromUrl,
 } from '../src/utils/torrent.js';
 import { bencode } from './bencode-helper.js';
 
@@ -88,5 +89,66 @@ describe('real torrents', () => {
 
   it('returns null for garbage', () => {
     expect(analyzeTorrent(Buffer.from('not a torrent'))).toBeNull();
+  });
+});
+
+describe('fetchTorrentFromUrl', () => {
+  const torrentBody = Buffer.from('d4:infod4:name4:testee');
+  const torrentHeaders = { 'content-type': 'application/x-bittorrent' };
+
+  function fakeFetch(handlers: { head?: () => Response; get: () => Response }) {
+    const calls: string[] = [];
+    const impl = (async (_url: string, init?: RequestInit) => {
+      const method = init?.method || 'GET';
+      calls.push(method);
+      if (method === 'HEAD') {
+        if (!handlers.head) throw new Error('HEAD not supported');
+        return handlers.head();
+      }
+      return handlers.get();
+    }) as unknown as typeof fetch;
+    return { impl, calls };
+  }
+
+  it('falls back to GET when HEAD is refused (Prowlarr answers 405)', async () => {
+    const { impl, calls } = fakeFetch({
+      head: () => new Response(null, { status: 405 }),
+      get: () => new Response(torrentBody, { headers: torrentHeaders }),
+    });
+    const data = await fetchTorrentFromUrl('http://prowlarr:9696/38/download?link=abc', impl);
+    expect(data?.equals(torrentBody)).toBe(true);
+    expect(calls).toEqual(['HEAD', 'GET']);
+  });
+
+  it('recognises a torrent by its Content-Disposition filename', async () => {
+    const { impl } = fakeFetch({
+      head: () => new Response(null, { status: 405 }),
+      get: () => new Response(torrentBody, {
+        headers: { 'content-type': 'application/octet-stream', 'content-disposition': 'attachment; filename="Game.torrent"' },
+      }),
+    });
+    expect(await fetchTorrentFromUrl('http://prowlarr:9696/1/download?link=x', impl)).not.toBeNull();
+  });
+
+  it('returns null without a GET when HEAD says it is not a torrent', async () => {
+    const { impl, calls } = fakeFetch({
+      head: () => new Response(null, { headers: { 'content-type': 'text/html' } }),
+      get: () => new Response('<html></html>', { headers: { 'content-type': 'text/html' } }),
+    });
+    expect(await fetchTorrentFromUrl('https://1fichier.com/?abc', impl)).toBeNull();
+    expect(calls).toEqual(['HEAD']);
+  });
+
+  it('returns null when the GET fallback is not a torrent', async () => {
+    const { impl } = fakeFetch({
+      head: () => new Response(null, { status: 405 }),
+      get: () => new Response('<html></html>', { headers: { 'content-type': 'text/html' } }),
+    });
+    expect(await fetchTorrentFromUrl('https://hoster.example/file', impl)).toBeNull();
+  });
+
+  it('still throws when a .torrent URL cannot be downloaded', async () => {
+    const { impl } = fakeFetch({ get: () => new Response(null, { status: 404 }) });
+    await expect(fetchTorrentFromUrl('https://site.example/a.torrent', impl)).rejects.toThrow(/torrent/);
   });
 });
