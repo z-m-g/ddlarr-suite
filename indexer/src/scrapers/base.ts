@@ -31,6 +31,8 @@ export function parseQuality(title: string): string | undefined {
   for (const pattern of qualityPatterns) {
     const match = title.match(pattern);
     if (match) {
+      // Radarr/Sonarr ne reconnaissent pas "4K" : on écrit la résolution
+      if (/^(4K|UHD)$/i.test(match[1])) return '2160P';
       // Normalise: enlève les espaces et met en majuscules
       return match[1].replace(/\s+/g, '.').toUpperCase();
     }

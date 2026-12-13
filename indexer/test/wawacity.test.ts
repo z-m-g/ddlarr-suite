@@ -128,7 +128,7 @@ describe('WawacityScraper series', () => {
     servePages({ 'p=series&': variantsPage, 'p=serie&id=': seriesDetailPage });
     const results = await scraper.searchSeries({ q: 'Breaking Bad', season: '5', ep: '3' });
     expect(results.map(r => r.title)).toEqual([
-      'Breaking.Bad.S05E03.4K.MULTI.1fichier',
+      'Breaking.Bad.S05E03.2160P.MULTI.1fichier',
       'Breaking.Bad.S05E03.720p.FRENCH.1fichier',
       'Breaking.Bad.S05E03.SDTV.FRENCH.1fichier',
     ]);
@@ -137,7 +137,7 @@ describe('WawacityScraper series', () => {
 
 describe('parseEpisodicQuality', () => {
   it.each([
-    ['The Lowdown - Saison 2 - MULTI 4K UHD', '4K'],
+    ['The Lowdown - Saison 2 - MULTI 4K UHD', '2160P'],
     ['The Lowdown - Saison 2 - VOSTFR HD', '720p'],
     ['The Lowdown - Saison 2 - VF', 'SDTV'],
     ['One Piece - Saison 1 - VOSTFR', 'SDTV'],
