@@ -31,6 +31,8 @@ export function parseQuality(title: string): string | undefined {
   for (const pattern of qualityPatterns) {
     const match = title.match(pattern);
     if (match) {
+      // Radarr/Sonarr ne reconnaissent pas "4K" : on écrit la résolution
+      if (/^(4K|UHD)$/i.test(match[1])) return '2160P';
       // Normalise: enlève les espaces et met en majuscules
       return match[1].replace(/\s+/g, '.').toUpperCase();
     }
@@ -47,9 +49,11 @@ export function parseLanguage(title: string): string | undefined {
   }
 
   // Détecte la langue française spécifique
-  const frenchMatch = title.match(/\b(TRUEFRENCH|VFQ|VFF|VFI|VF2|FRENCH)\b/i);
+  // Un "VF" nu (WawaCity) devient FRENCH, que Radarr/Sonarr reconnaissent
+  const frenchMatch = title.match(/\b(TRUEFRENCH|VFQ|VFF|VFI|VF2|FRENCH|VF)\b/i);
   if (frenchMatch) {
-    languages.push(frenchMatch[1].toUpperCase());
+    const french = frenchMatch[1].toUpperCase();
+    languages.push(french === 'VF' ? 'FRENCH' : french);
   }
 
   // Détecte VOSTFR

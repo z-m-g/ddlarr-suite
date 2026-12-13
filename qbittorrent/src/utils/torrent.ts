@@ -379,3 +379,56 @@ export function extractFilesFromTorrentBuffer(data: Buffer): TorrentFile[] | nul
     return null;
   }
 }
+
+function isTorrentResponse(response: Response): boolean {
+  const contentType = (response.headers.get('content-type') || '').toLowerCase();
+  if (contentType.includes('application/x-bittorrent') || contentType.includes('application/x-torrent')) {
+    return true;
+  }
+  const disposition = (response.headers.get('content-disposition') || '').toLowerCase();
+  return /filename\*?=[^;]*\.torrent/.test(disposition);
+}
+
+/**
+ * Fetch the .torrent behind a URL, or return null when the URL is not a torrent.
+ *
+ * Some sources (Prowlarr download links) answer HEAD with 405, so a failed or
+ * inconclusive HEAD falls back to a GET whose headers decide. A non-torrent
+ * GET body is cancelled unread, so a direct file link is never downloaded here.
+ */
+export async function fetchTorrentFromUrl(
+  url: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<Buffer | null> {
+  let pathname = '';
+  try {
+    pathname = new URL(url).pathname.toLowerCase();
+  } catch {
+    return null;
+  }
+
+  if (!pathname.endsWith('.torrent')) {
+    try {
+      const head = await fetchImpl(url, { method: 'HEAD', redirect: 'follow' });
+      if (head.ok && !isTorrentResponse(head)) {
+        return null;
+      }
+    } catch {
+      // HEAD not possible: let the GET below decide
+    }
+  }
+
+  const response = await fetchImpl(url, { redirect: 'follow' });
+  if (!response.ok) {
+    if (pathname.endsWith('.torrent')) {
+      throw new Error(`Failed to download torrent file: HTTP ${response.status}`);
+    }
+    await response.body?.cancel().catch(() => {});
+    return null;
+  }
+  if (!pathname.endsWith('.torrent') && !isTorrentResponse(response)) {
+    await response.body?.cancel().catch(() => {});
+    return null;
+  }
+  return Buffer.from(await response.arrayBuffer());
+}

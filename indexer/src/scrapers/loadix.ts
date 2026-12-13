@@ -144,11 +144,12 @@ export function normalizeLoadixLanguage(raw: string | null | undefined): string 
 /**
  * Build the release name: Title.Year.S01E05.Quality.Language.Provider
  */
-function cleanTitleForRelease(title: string): string {
+export function cleanTitleForRelease(title: string): string {
+  // Keep every letter (œ, æ, accents, non-Latin scripts) and digit: Radarr/Sonarr
+  // match the release on its title, and stripping them makes the media unrecognizable.
   return title
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/[^\w\s-]/g, ' ')
+    .normalize('NFC')
+    .replace(/[^\p{L}\p{M}\p{N}\s-]/gu, ' ')
     .replace(/\s+/g, ' ')
     .trim()
     .replace(/\s/g, '.');
