@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fetchHtml } from '../src/utils/http.js';
-import { WawacityScraper } from '../src/scrapers/wawacity.js';
+import { WawacityScraper, parseEpisodicQuality } from '../src/scrapers/wawacity.js';
 
 vi.mock('../src/utils/http.js', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../src/utils/http.js')>()),
@@ -95,8 +95,8 @@ describe('WawacityScraper movies', () => {
 
 describe('WawacityScraper series', () => {
   const seriesSearchPage = `
-    ${result('?p=serie&id=10-bb-s5', 'Breaking Bad - Saison 5 - VOSTFR <i>[HDTV 720p]</i>')}
-    ${result('?p=serie&id=11-bb-s4', 'Breaking Bad - Saison 4 - VOSTFR <i>[HDTV 720p]</i>')}`;
+    ${result('?p=serie&id=10-bb-s5', '<i class="flag flag-vostfr"></i> Breaking Bad - Saison 5<i> - VOSTFR HD</i>')}
+    ${result('?p=serie&id=11-bb-s4', '<i class="flag flag-vostfr"></i> Breaking Bad - Saison 4<i> - VOSTFR HD</i>')}`;
   const seriesDetailPage = `
     <table id="DDLLinkѕ">
       <tr class="title episode-title"><td>Épisode 3</td></tr>
@@ -108,7 +108,7 @@ describe('WawacityScraper series', () => {
   it('keeps the requested season and episode only', async () => {
     servePages({ 'p=series&': seriesSearchPage, 'id=10-bb-s5': seriesDetailPage });
     const results = await scraper.searchSeries({ q: 'Breaking Bad', season: '5', ep: '3' });
-    expect(results.map(r => r.title)).toEqual(['Breaking.Bad.S05E03.720P.VOSTFR.1fichier']);
+    expect(results.map(r => r.title)).toEqual(['Breaking.Bad.S05E03.720p.VOSTFR.1fichier']);
     expect(results[0]).toMatchObject({ season: 5, episode: 3, link: 'https://dl-protect.link/e3', contentType: 'series' });
     expect(fetched[0]).toContain('search=breaking+bad+saison+5');
     expect(fetched.some(u => u.includes('id=11-bb-s4'))).toBe(false);
@@ -118,5 +118,31 @@ describe('WawacityScraper series', () => {
     servePages({ 'p=series&': seriesSearchPage, 'id=10-bb-s5': seriesDetailPage });
     const results = await scraper.searchSeries({ q: 'Breaking Bad', season: '5' });
     expect(results.map(r => r.episode)).toEqual([3, 4]);
+  });
+
+  it('turns the quality label of each variant into a quality Sonarr parses', async () => {
+    const variantsPage = `
+      ${result('?p=serie&id=20-uhd', '<i class="flag flag-multi"></i> Breaking Bad - Saison 5<i> - MULTI 4K UHD</i>')}
+      ${result('?p=serie&id=21-hd', '<i class="flag flag-fr"></i> Breaking Bad - Saison 5<i> - VF HD</i>')}
+      ${result('?p=serie&id=22-sd', '<i class="flag flag-fr"></i> Breaking Bad - Saison 5<i> - VF</i>')}`;
+    servePages({ 'p=series&': variantsPage, 'p=serie&id=': seriesDetailPage });
+    const results = await scraper.searchSeries({ q: 'Breaking Bad', season: '5', ep: '3' });
+    expect(results.map(r => r.title)).toEqual([
+      'Breaking.Bad.S05E03.4K.MULTI.1fichier',
+      'Breaking.Bad.S05E03.720p.FRENCH.1fichier',
+      'Breaking.Bad.S05E03.SDTV.FRENCH.1fichier',
+    ]);
+  });
+});
+
+describe('parseEpisodicQuality', () => {
+  it.each([
+    ['The Lowdown - Saison 2 - MULTI 4K UHD', '4K'],
+    ['The Lowdown - Saison 2 - VOSTFR HD', '720p'],
+    ['The Lowdown - Saison 2 - VF', 'SDTV'],
+    ['One Piece - Saison 1 - VOSTFR', 'SDTV'],
+    ['HD Show - Saison 1 - VF', 'SDTV'],
+  ])('%s -> %s', (title, expected) => {
+    expect(parseEpisodicQuality(title)).toBe(expected);
   });
 });

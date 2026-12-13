@@ -21,6 +21,8 @@ describe('parseLanguage', () => {
     expect(parseLanguage('Heat MULTI (TRUEFRENCH/VFF)')).toBe('MULTI.TRUEFRENCH');
     expect(parseLanguage('Serie VOSTFR')).toBe('VOSTFR');
     expect(parseLanguage('Film VFQ')).toBe('VFQ');
+    expect(parseLanguage('The Lowdown - Saison 2 - VF HD')).toBe('FRENCH');
+    expect(parseLanguage('Film VF2')).toBe('VF2');
     expect(parseLanguage('Movie ENGLISH')).toBe('English');
     expect(parseLanguage('Film')).toBeUndefined();
   });

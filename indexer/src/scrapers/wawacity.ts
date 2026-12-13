@@ -24,6 +24,19 @@ const RESULT_SELECTORS: Record<string, string> = {
   ebook: 'a[href^="?p=ebook&id="]',
 };
 
+/**
+ * Series and mangas carry no technical quality on WawaCity, only a label after the
+ * language: "The Lowdown - Saison 2 - VF HD", "... - MULTI 4K UHD", or nothing at all.
+ * Without a quality token Sonarr files every release as Unknown, so map the label to
+ * one it parses: HD to 720p, no label to SDTV.
+ */
+export function parseEpisodicQuality(title: string): string {
+  const quality = parseQuality(title);
+  if (quality) return quality;
+  const label = title.split(' - ').pop() ?? '';
+  return /\bHD\b/i.test(label) ? '720p' : 'SDTV';
+}
+
 interface SearchResult {
   title: string;
   pageUrl: string;
@@ -244,7 +257,9 @@ export class WawacityScraper implements BaseScraper {
         // Construit le lien complet
         const pageUrl = href.startsWith('http') ? href : `${this.baseUrl}/${href}`;
 
-        const quality = parseQuality(title);
+        const quality = contentType === 'series' || contentType === 'anime'
+          ? parseEpisodicQuality(title)
+          : parseQuality(title);
         const language = parseLanguage(title);
 
         console.log(`[WawaCity] Found matching result: ${title}`);
