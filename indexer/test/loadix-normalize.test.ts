@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { normalizeLoadixLanguage, normalizeLoadixQuality } from '../src/scrapers/loadix.js';
+import { cleanTitleForRelease, normalizeLoadixLanguage, normalizeLoadixQuality } from '../src/scrapers/loadix.js';
 
 describe('normalizeLoadixQuality', () => {
   it.each([
@@ -42,5 +42,21 @@ describe('normalizeLoadixLanguage', () => {
     expect(normalizeLoadixLanguage('VFF+VOSTFR')).toBe('VFF.VOSTFR');
     expect(normalizeLoadixLanguage('VOSTFR')).toBe('VOSTFR');
     expect(normalizeLoadixLanguage(undefined)).toBeUndefined();
+  });
+});
+
+describe('cleanTitleForRelease', () => {
+  it.each([
+    ['Le vœu magique de Noël', 'Le.vœu.magique.de.Noël'],
+    ['Æon Flux', 'Æon.Flux'],
+    ['Amélie', 'Amélie'],
+    ['Amélie', 'Amélie'],
+    ['千と千尋の神隠し', '千と千尋の神隠し'],
+    ['Мастер и Маргарита', 'Мастер.и.Маргарита'],
+    ["L'Âge de glace : la dérive des continents", 'L.Âge.de.glace.la.dérive.des.continents'],
+    ['Spider-Man: No Way Home', 'Spider-Man.No.Way.Home'],
+    ['  Heat  ', 'Heat'],
+  ])('%s -> %s', (raw, expected) => {
+    expect(cleanTitleForRelease(raw)).toBe(expected);
   });
 });
