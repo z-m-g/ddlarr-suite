@@ -5,7 +5,7 @@ import { fetchHtmlSmart } from '../utils/flaresolverr.js';
 import { encodeSearchQuery } from '../utils/http.js';
 import { config } from '../config.js';
 
-interface BookysItem {
+export interface BookysItem {
   title: string;
   pageUrl: string;
 }
@@ -15,6 +15,18 @@ const CACHE_TTL_MS = 30 * 60 * 1000; // 30 minutes
 interface ResultCache {
   results: ScraperResult[];
   fetchedAt: number;
+}
+
+/**
+ * Keep the item pages of a /search result (/<section>/<id>-<slug>, e.g. /romans/31533-...
+ * or /journaux/364600-...), newest first: search results are not sorted by date and
+ * item IDs grow over time.
+ */
+export function selectSearchItems(items: BookysItem[]): BookysItem[] {
+  const itemId = (item: BookysItem) => parseInt(item.pageUrl.match(/\/[a-z0-9-]+\/(\d+)-[^/]*$/i)?.[1] || '0', 10);
+  return items
+    .filter(item => itemId(item) > 0)
+    .sort((a, b) => itemId(b) - itemId(a));
 }
 
 export class BookysScraper implements BaseScraper {
@@ -30,7 +42,7 @@ export class BookysScraper implements BaseScraper {
   }
 
   /**
-   * Generic search — only searches ebooks (journaux)
+   * Generic search — only searches ebooks
    */
   async search(params: SearchParams): Promise<ScraperResult[]> {
     return this.searchEbooks(params);
@@ -49,8 +61,8 @@ export class BookysScraper implements BaseScraper {
   }
 
   /**
-   * Search ebooks (journaux)
-   * - With query: uses /search?q=...
+   * Search ebooks
+   * - With query: uses /search?q=... across every section (romans, journaux, bd...)
    * - Without query: RSS mode, scrapes /journaux/new
    */
   async searchEbooks(params: SearchParams): Promise<ScraperResult[]> {
@@ -175,16 +187,11 @@ export class BookysScraper implements BaseScraper {
 
     try {
       const html = await fetchHtmlSmart(searchUrl);
-      // Filter only /journaux/ results
       const allItems = this.parseListPage(html);
-      // Search results are not sorted by date: item IDs grow over time, so newest first
-      const itemId = (item: BookysItem) => parseInt(item.pageUrl.match(/\/journaux\/(\d+)/)?.[1] || '0', 10);
-      const journauxItems = allItems
-        .filter(item => item.pageUrl.includes('/journaux/'))
-        .sort((a, b) => itemId(b) - itemId(a));
+      const items = selectSearchItems(allItems);
 
-      console.log(`[Bookys] Search returned ${allItems.length} items, ${journauxItems.length} journaux`);
-      return journauxItems;
+      console.log(`[Bookys] Search returned ${allItems.length} items, ${items.length} item pages`);
+      return items;
     } catch (error) {
       console.error(`[Bookys] Search error:`, error);
       return [];
