@@ -1,5 +1,5 @@
 # Build stage for UI
-FROM node:22-alpine AS ui-builder
+FROM node:26-alpine AS ui-builder
 WORKDIR /app/ui
 COPY ui/package*.json ./
 RUN npm ci
@@ -7,7 +7,7 @@ COPY ui/ ./
 RUN npm run build
 
 # Build stage for backend
-FROM node:22-alpine AS backend-builder
+FROM node:26-alpine AS backend-builder
 WORKDIR /app
 # better-sqlite3 ships no prebuilt binary for Alpine (musl): it is compiled here,
 # and the resulting node_modules is copied into the production image below
@@ -19,7 +19,7 @@ COPY tsconfig.json ./
 RUN npm run build
 
 # Production image
-FROM node:22-alpine
+FROM node:26-alpine
 WORKDIR /app
 
 # Install curl for downloads and extraction tools
