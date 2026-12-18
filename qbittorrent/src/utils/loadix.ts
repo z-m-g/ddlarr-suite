@@ -2,7 +2,7 @@ import axios, { AxiosError } from 'axios';
 import { getConfig } from '../config.js';
 
 /**
- * Loadix (loadix.fun) link reveal.
+ * Loadix (loadix.cc) link reveal.
  *
  * The indexer emits opaque pseudo links (<api>/api/links/<id>/reveal) for Loadix results
  * because revealing the hoster URL needs an authenticated call (Bearer access token).

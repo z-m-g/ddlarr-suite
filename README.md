@@ -607,7 +607,7 @@ DISABLE_REMOTE_DL_PROTECT_CACHE=true
 
 ### Loadix
 
-[Loadix](https://loadix.fun) n'est pas scrapé en HTML : c'est une application React qui s'appuie sur une API JSON (`https://api.loadix.fun`). La recherche dans le catalogue est publique, mais **révéler un lien de téléchargement exige une session authentifiée**, et toutes les méthodes de connexion du site (email, phrase BIP39, anonyme) sont protégées par un challenge Cloudflare Turnstile. La connexion est donc confiée au service `dlprotect-resolver`, qui pilote un vrai navigateur : il obtient le jeton Turnstile sur `loadix.fun`, puis se connecte à l'API avec les identifiants configurés et renvoie la session (jeton d'accès + cookie de refresh) au service qui la demande.
+[Loadix](https://loadix.cc) n'est pas scrapé en HTML : c'est une application React qui s'appuie sur une API JSON (`https://api.loadix.cc`). La recherche dans le catalogue est publique, mais **révéler un lien de téléchargement exige une session authentifiée**, et toutes les méthodes de connexion du site (email, phrase BIP39, anonyme) sont protégées par un challenge Cloudflare Turnstile. La connexion est donc confiée au service `dlprotect-resolver`, qui pilote un vrai navigateur : il obtient le jeton Turnstile sur `loadix.cc`, puis se connecte à l'API avec les identifiants configurés et renvoie la session (jeton d'accès + cookie de refresh) au service qui la demande.
 
 **Connexion par phrase BIP39 (recommandée)**
 
@@ -615,23 +615,23 @@ Loadix propose des comptes identifiés par une phrase de récupération BIP39 (1
 
 1. Générer une phrase sur Loadix (inscription → phrase de récupération) ou avec n'importe quel outil BIP39
 2. La renseigner dans `LOADIX_MNEMONIC`. Si la phrase n'a jamais servi sur Loadix, le compte est créé au premier login (Loadix lui attribue un nom par défaut)
-3. Renseigner `LOADIX_URL=https://loadix.fun` pour activer l'indexeur
+3. Renseigner `LOADIX_URL=https://loadix.cc` pour activer l'indexeur
 
 ```bash
 # Dans .env
-LOADIX_URL=https://loadix.fun
+LOADIX_URL=https://loadix.cc
 LOADIX_MNEMONIC=mot1 mot2 mot3 ... mot12
 ```
 
 **Connexion par email** : renseigner `LOADIX_EMAIL` et `LOADIX_PASSWORD` à la place de la phrase.
 
-**Repli sans résolveur** : copier le cookie de refresh d'une session ouverte dans le navigateur (DevTools → *Application* → *Cookies* → `https://api.loadix.fun`) sous la forme `nom=valeur` dans `LOADIX_REFRESH_COOKIE`. Le cookie est échangé contre des jetons d'accès de courte durée (`POST /api/auth/refresh`), renouvelés automatiquement ; s'il expire, les services repassent par le login du résolveur quand il est configuré, sinon les téléchargements Loadix échouent avec un message explicite.
+**Repli sans résolveur** : copier le cookie de refresh d'une session ouverte dans le navigateur (DevTools → *Application* → *Cookies* → `https://api.loadix.cc`) sous la forme `nom=valeur` dans `LOADIX_REFRESH_COOKIE`. Le cookie est échangé contre des jetons d'accès de courte durée (`POST /api/auth/refresh`), renouvelés automatiquement ; s'il expire, les services repassent par le login du résolveur quand il est configuré, sinon les téléchargements Loadix échouent avec un message explicite.
 
 Les identifiants ne quittent pas le réseau Docker : seul `dlprotect-resolver` les lit, les autres services ne reçoivent que la session. La connexion n'a lieu qu'au premier téléchargement (la recherche est publique), puis seulement si la session est révoquée.
 
 L'API exige en plus un jeton Turnstile **à chaque révélation de lien** pour les comptes ordinaires (seuls les modérateurs en sont dispensés). Le résolveur fournit ce jeton (`POST /loadix/turnstile`) en résolvant le challenge dans son navigateur, ce qui prend 10 à 30 secondes par lien : c'est la raison pour laquelle la révélation se fait par défaut au moment du téléchargement.
 
-Les résultats de recherche contiennent un lien opaque (`https://api.loadix.fun/api/links/<id>/reveal`) qui est transformé en lien hébergeur :
+Les résultats de recherche contiennent un lien opaque (`https://api.loadix.cc/api/links/<id>/reveal`) qui est transformé en lien hébergeur :
 
 | `LOADIX_RESOLVE_AT` | Description |
 |---------------------|-------------|

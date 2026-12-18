@@ -7,7 +7,7 @@ describe('buildTorznabResponse', () => {
     {
       title: 'Heat.1995.1080p.HDLight.VFF',
       guid: 'guid-1',
-      link: 'https://api.loadix.fun/api/links/abc/reveal',
+      link: 'https://api.loadix.cc/api/links/abc/reveal',
       size: 4_000_000_000,
       category: TorznabCategory.MoviesHD,
       imdbId: 'tt0113277',
@@ -37,7 +37,7 @@ describe('buildTorznabResponse', () => {
 
   it('points enclosures at the /torrent endpoint when a base URL is given', () => {
     const xml = buildTorznabResponse(items, 'Loadix', 'http://indexer:9117');
-    expect(xml).toContain('http://indexer:9117/torrent?link=https%3A%2F%2Fapi.loadix.fun%2Fapi%2Flinks%2Fabc%2Freveal&amp;name=Heat.1995.1080p.HDLight.VFF&amp;size=4000000000');
+    expect(xml).toContain('http://indexer:9117/torrent?link=https%3A%2F%2Fapi.loadix.cc%2Fapi%2Flinks%2Fabc%2Freveal&amp;name=Heat.1995.1080p.HDLight.VFF&amp;size=4000000000');
   });
 
   it('builds error responses', () => {

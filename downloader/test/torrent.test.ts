@@ -47,7 +47,7 @@ describe('intermediate link detection', () => {
     expect(isDlProtectLink(LINK)).toBe(true);
     expect(cleanDlProtectUrl(`${LINK}?fn=x`)).toBe(LINK);
     const id = 'b8647072-79a7-4420-b523-5700a79c7091';
-    expect(isLoadixLink(`https://api.loadix.fun/api/links/${id}/reveal`)).toBe(true);
-    expect(extractLoadixLinkId(`https://api.loadix.fun/api/links/${id}/reveal`)).toBe(id);
+    expect(isLoadixLink(`https://api.loadix.cc/api/links/${id}/reveal`)).toBe(true);
+    expect(extractLoadixLinkId(`https://api.loadix.cc/api/links/${id}/reveal`)).toBe(id);
   });
 });

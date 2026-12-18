@@ -18,8 +18,10 @@ describe('intermediate link detection', () => {
 
   it('recognises Loadix pseudo links', () => {
     const id = 'b8647072-79a7-4420-b523-5700a79c7091';
+    expect(isLoadixLink(`https://api.loadix.cc/api/links/${id}/reveal`)).toBe(true);
+    // Links queued before the site moved from loadix.fun must still be picked up
     expect(isLoadixLink(`https://api.loadix.fun/api/links/${id}/reveal`)).toBe(true);
-    expect(extractLoadixLinkId(`https://api.loadix.fun/api/links/${id}/reveal`)).toBe(id);
-    expect(isLoadixLink('https://loadix.fun/media/123')).toBe(false);
+    expect(extractLoadixLinkId(`https://api.loadix.cc/api/links/${id}/reveal`)).toBe(id);
+    expect(isLoadixLink('https://loadix.cc/media/123')).toBe(false);
   });
 });

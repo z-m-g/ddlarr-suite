@@ -2,9 +2,9 @@ import axios, { AxiosError } from 'axios';
 import { config } from '../config.js';
 
 /**
- * Loadix (loadix.fun) session + link reveal helpers.
+ * Loadix (loadix.cc) session + link reveal helpers.
  *
- * Loadix is a React SPA backed by a JSON API (https://api.loadix.fun). Searching the
+ * Loadix is a React SPA backed by a JSON API (https://api.loadix.cc). Searching the
  * catalog is public, but revealing a download link requires an authenticated session
  * (Bearer access token). Every login path (email, BIP39, anonymous) is gated by a
  * Cloudflare Turnstile challenge, so the session comes from one of two places:
@@ -412,7 +412,7 @@ export function getLoadixSession(): LoadixSession {
   if (!session) {
     session = new LoadixSession(
       config.loadix.apiUrl,
-      config.loadix.url || 'https://loadix.fun',
+      config.loadix.url || 'https://loadix.cc',
       {
         accessToken: config.loadix.accessToken,
         refreshCookie: config.loadix.refreshCookie,

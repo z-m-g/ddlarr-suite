@@ -28,16 +28,16 @@ describe('Loadix pseudo links', () => {
   const id = 'b8647072-79a7-4420-b523-5700a79c7091';
 
   it('builds and recognises the reveal pseudo link', () => {
-    const link = buildLoadixLink('https://api.loadix.fun/', id);
-    expect(link).toBe(`https://api.loadix.fun/api/links/${id}/reveal`);
+    const link = buildLoadixLink('https://api.loadix.cc/', id);
+    expect(link).toBe(`https://api.loadix.cc/api/links/${id}/reveal`);
     expect(isLoadixLink(link)).toBe(true);
     expect(extractLoadixLinkId(link)).toBe(id);
   });
 
   it('rejects other hosts and paths', () => {
     expect(isLoadixLink(`https://example.com/api/links/${id}/reveal`)).toBe(false);
-    expect(isLoadixLink('https://api.loadix.fun/api/media/123')).toBe(false);
+    expect(isLoadixLink('https://api.loadix.cc/api/media/123')).toBe(false);
     expect(isLoadixLink('garbage')).toBe(false);
-    expect(extractLoadixLinkId('https://api.loadix.fun/api/media/123')).toBeNull();
+    expect(extractLoadixLinkId('https://api.loadix.cc/api/media/123')).toBeNull();
   });
 });

@@ -18,10 +18,10 @@ export const config = {
     loadix: process.env.LOADIX_URL || '',
   },
 
-  // Loadix (loadix.fun) - JSON API + authenticated link reveal
+  // Loadix (loadix.cc) - JSON API + authenticated link reveal
   loadix: {
     url: process.env.LOADIX_URL || '',
-    apiUrl: (process.env.LOADIX_API_URL || 'https://api.loadix.fun').replace(/\/+$/, ''),
+    apiUrl: (process.env.LOADIX_API_URL || 'https://api.loadix.cc').replace(/\/+$/, ''),
     accessToken: process.env.LOADIX_ACCESS_TOKEN || '',
     refreshCookie: process.env.LOADIX_REFRESH_COOKIE || '',
     resolveAt: (process.env.LOADIX_RESOLVE_AT || 'downloader') as 'indexer' | 'downloader',

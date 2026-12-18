@@ -4,8 +4,8 @@ import { LoadixSession } from '../src/utils/loadix.js';
 
 vi.mock('axios');
 
-const API = 'https://api.loadix.fun';
-const SITE = 'https://loadix.fun';
+const API = 'https://api.loadix.cc';
+const SITE = 'https://loadix.cc';
 const RESOLVER = 'http://resolver:5000';
 const LINK = 'b8647072-79a7-4420-b523-5700a79c7091';
 

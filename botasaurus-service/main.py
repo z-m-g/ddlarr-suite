@@ -457,11 +457,11 @@ def _resolve_dlprotect(driver: Driver, url: str):
     return None
 
 # =============================================================================
-# Loadix (loadix.fun) - automatic login
+# Loadix (loadix.cc) - automatic login
 # =============================================================================
 # Every Loadix login path is gated by Cloudflare Turnstile, so the download services
 # cannot log in by themselves. We get the Turnstile token here, with the real browser:
-# a widget is rendered on the loadix.fun origin over a black overlay, which makes the
+# a widget is rendered on the loadix.cc origin over a black overlay, which makes the
 # visual checkbox detection used for dl-protect work unchanged. The login itself is then
 # done from Python, exactly like the site's frontend does it:
 #   - BIP39: POST /api/auth/bip39/challenge, sign the 32-byte challenge with a secp256k1
@@ -471,8 +471,8 @@ def _resolve_dlprotect(driver: Driver, url: str):
 # Both return a short-lived access token and set an httpOnly refresh cookie on the API
 # domain; we hand both back to the caller, which refreshes the token on its own afterwards.
 
-LOADIX_SITE_URL = os.environ.get('LOADIX_URL', '').strip().rstrip('/') or 'https://loadix.fun'
-LOADIX_API_URL = os.environ.get('LOADIX_API_URL', '').strip().rstrip('/') or 'https://api.loadix.fun'
+LOADIX_SITE_URL = os.environ.get('LOADIX_URL', '').strip().rstrip('/') or 'https://loadix.cc'
+LOADIX_API_URL = os.environ.get('LOADIX_API_URL', '').strip().rstrip('/') or 'https://api.loadix.cc'
 LOADIX_MNEMONIC = os.environ.get('LOADIX_MNEMONIC', '').strip()
 LOADIX_EMAIL = os.environ.get('LOADIX_EMAIL', '').strip()
 LOADIX_PASSWORD = os.environ.get('LOADIX_PASSWORD', '')
@@ -636,7 +636,7 @@ LOADIX_TURNSTILE_OVERLAY_JS = r"""
 
 
 def _loadix_turnstile_token(driver, action=None):
-    """Get a Turnstile token for the loadix.fun site key (runs inside the browser task)"""
+    """Get a Turnstile token for the loadix.cc site key (runs inside the browser task)"""
     site_key = fetch_loadix_turnstile_site_key()
     print(f"[Loadix] Getting a Turnstile token (action={action or '-'})")
 
@@ -810,7 +810,7 @@ def loadix_login_endpoint():
 
 @app.route('/loadix/turnstile', methods=['POST'])
 def loadix_turnstile_endpoint():
-    """Get a Turnstile token for loadix.fun (used when a reveal asks for anti-bot verification)"""
+    """Get a Turnstile token for loadix.cc (used when a reveal asks for anti-bot verification)"""
     data = request.get_json(silent=True) or {}
     action = data.get('action') or None
     try:
