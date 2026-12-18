@@ -16,7 +16,7 @@ vi.spyOn(console, 'log').mockImplementation(() => {});
 vi.spyOn(console, 'warn').mockImplementation(() => {});
 vi.spyOn(console, 'error').mockImplementation(() => {});
 
-const LINK = 'https://api.loadix.fun/api/links/b8647072-79a7-4420-b523-5700a79c7091/reveal';
+const LINK = 'https://api.loadix.cc/api/links/b8647072-79a7-4420-b523-5700a79c7091/reveal';
 
 const ddlInfo = { length: 1024, name: 'Héat.1995.1080p', 'piece length': 1024, pieces: Buffer.alloc(20, 1) };
 const ddlTorrent = bencode({

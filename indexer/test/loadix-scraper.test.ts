@@ -70,7 +70,7 @@ beforeEach(() => {
   vi.spyOn(console, 'error').mockImplementation(() => {});
 });
 
-const scraper = new LoadixScraper('https://loadix.fun');
+const scraper = new LoadixScraper('https://loadix.cc');
 
 describe('LoadixScraper movies', () => {
   it('builds Radarr-friendly releases from the catalog, keeping only the media matching the year', async () => {
@@ -84,8 +84,8 @@ describe('LoadixScraper movies', () => {
       'Heat.1995.2160p.BluRay.REMUX.MULTI.VFF.1fichier',
     ]);
     expect(results[0]).toMatchObject({
-      link: 'https://api.loadix.fun/api/links/b8647072-79a7-4420-b523-5700a79c7091/reveal',
-      pageUrl: `https://loadix.fun/media/${HEAT_ID}`,
+      link: 'https://api.loadix.cc/api/links/b8647072-79a7-4420-b523-5700a79c7091/reveal',
+      pageUrl: `https://loadix.cc/media/${HEAT_ID}`,
       size: 3450000000,
       imdbId: 'tt0113277',
       tmdbId: '949',

@@ -56,7 +56,7 @@ def test_turnstile_token_without_interaction(main_module, browser_env):
     token = main_module._loadix_turnstile_token(driver, action='link_reveal')
 
     assert token == 'tok-123'
-    assert driver.urls == ['https://loadix.fun/auth/login']
+    assert driver.urls == ['https://loadix.cc/auth/login']
     assert '"0xTESTKEY", "link_reveal"' in driver.scripts[0]
     assert clicks == []
 
@@ -132,8 +132,8 @@ def test_site_key_is_read_from_the_bundle(main_module, monkeypatch):
             self.text = text
 
     pages = {
-        'https://loadix.fun/': Resp('<html><script type="module" src="/assets/index-abc.js"></script></html>'),
-        'https://loadix.fun/assets/index-abc.js': Resp('VITE_TURNSTILE_SITE_KEY:sT().min(1)...VITE_TURNSTILE_SITE_KEY:`0xBUNDLEKEY123`'),
+        'https://loadix.cc/': Resp('<html><script type="module" src="/assets/index-abc.js"></script></html>'),
+        'https://loadix.cc/assets/index-abc.js': Resp('VITE_TURNSTILE_SITE_KEY:sT().min(1)...VITE_TURNSTILE_SITE_KEY:`0xBUNDLEKEY123`'),
     }
     monkeypatch.setattr(main_module.requests, 'get', lambda url, **kw: pages[url])
     monkeypatch.setitem(main_module._loadix_site_key_cache, 'key', None)

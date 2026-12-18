@@ -92,7 +92,7 @@ describe('Torznab routes', () => {
   });
 
   it('gives every item its own GUID even when links share a long prefix', async () => {
-    const prefix = 'https://api.loadix.fun/api/links/';
+    const prefix = 'https://api.loadix.cc/api/links/';
     scraper.searchMovies.mockResolvedValueOnce([
       { ...results[0], title: 'A', link: `${prefix}aaaaaaaa-0000-4000-8000-000000000001/reveal` },
       { ...results[0], title: 'B', link: `${prefix}bbbbbbbb-0000-4000-8000-000000000002/reveal` },

@@ -7,10 +7,10 @@ import { config } from '../config.js';
 import { buildLoadixLink, getLoadixSession, resolveLoadixLink } from '../utils/loadix.js';
 
 /**
- * Loadix (loadix.fun) scraper.
+ * Loadix (loadix.cc) scraper.
  *
  * The site is a SPA, so nothing is scraped from HTML: everything goes through the public
- * JSON API (api.loadix.fun). Flow for a search:
+ * JSON API (api.loadix.cc). Flow for a search:
  *   1. GET /api/media/search?q=&type=   -> catalog hits (TMDB-backed, with tmdbId)
  *   2. GET /api/media/{id}              -> imdbId (used to validate IMDB searches)
  *   3. GET /api/media/{id}/links        -> hoster links with quality/language/size

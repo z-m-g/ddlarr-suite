@@ -2,7 +2,7 @@ import axios, { AxiosError } from 'axios';
 // Config comes straight from env (same as dlprotect.ts)
 
 /**
- * Loadix (loadix.fun) link reveal.
+ * Loadix (loadix.cc) link reveal.
  *
  * The indexer emits opaque pseudo links (<api>/api/links/<id>/reveal) for Loadix results
  * because revealing the hoster URL needs an authenticated call (Bearer access token).
@@ -401,8 +401,8 @@ let session: LoadixSession | null = null;
 export function getLoadixSession(): LoadixSession {
   if (!session) {
     session = new LoadixSession(
-      (process.env.LOADIX_API_URL || 'https://api.loadix.fun').replace(/\/+$/, ''),
-      (process.env.LOADIX_URL || 'https://loadix.fun').replace(/\/+$/, ''),
+      (process.env.LOADIX_API_URL || 'https://api.loadix.cc').replace(/\/+$/, ''),
+      (process.env.LOADIX_URL || 'https://loadix.cc').replace(/\/+$/, ''),
       {
         accessToken: process.env.LOADIX_ACCESS_TOKEN,
         refreshCookie: process.env.LOADIX_REFRESH_COOKIE,

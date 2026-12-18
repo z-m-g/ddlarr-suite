@@ -52,8 +52,8 @@ export function getConfig(): Config {
       dlprotectServiceUrl: process.env.DLPROTECT_SERVICE_URL || 'http://dlprotect-resolver:5000',
       flaresolverrUrl: process.env.FLARESOLVERR_URL || '',
       loadix: {
-        siteUrl: (process.env.LOADIX_URL || 'https://loadix.fun').replace(/\/+$/, ''),
-        apiUrl: (process.env.LOADIX_API_URL || 'https://api.loadix.fun').replace(/\/+$/, ''),
+        siteUrl: (process.env.LOADIX_URL || 'https://loadix.cc').replace(/\/+$/, ''),
+        apiUrl: (process.env.LOADIX_API_URL || 'https://api.loadix.cc').replace(/\/+$/, ''),
         accessToken: process.env.LOADIX_ACCESS_TOKEN || '',
         refreshCookie: process.env.LOADIX_REFRESH_COOKIE || '',
       },
