@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "@fastify/formbody": "^9.0.2",
-    "@fastify/static": "^10.1.6",
+    "@fastify/static": "^11.0.0",
     "axios": ">=1.6.0 <1.22.1",
     "chokidar": "^6.0.0",
     "fastify": "^5.12.8",
