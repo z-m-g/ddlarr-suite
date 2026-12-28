@@ -1,4 +1,5 @@
 import { getDatabase } from './schema.js';
+import { parseTags } from '../utils/tags.js';
 import type { Download, DownloadState, DownloadType } from '../types/download.js';
 
 // ==================== Downloads ====================
@@ -8,7 +9,7 @@ export function getAllDownloads(): Download[] {
   const rows = db.prepare(`
     SELECT hash, name, type, original_link, debrided_link, debrid_torrent_id, save_path,
            total_size, downloaded_size, download_speed, state,
-           status_message, error_message, added_at, started_at, completed_at, category, priority
+           status_message, error_message, added_at, started_at, completed_at, category, tags, priority
     FROM downloads
     ORDER BY added_at DESC
   `).all() as any[];
@@ -21,7 +22,7 @@ export function getDownloadsByState(state: DownloadState): Download[] {
   const rows = db.prepare(`
     SELECT hash, name, type, original_link, debrided_link, debrid_torrent_id, save_path,
            total_size, downloaded_size, download_speed, state,
-           status_message, error_message, added_at, started_at, completed_at, category, priority
+           status_message, error_message, added_at, started_at, completed_at, category, tags, priority
     FROM downloads
     WHERE state = ?
     ORDER BY priority DESC, added_at ASC
@@ -35,7 +36,7 @@ export function getDownloadByHash(hash: string): Download | null {
   const row = db.prepare(`
     SELECT hash, name, type, original_link, debrided_link, debrid_torrent_id, save_path,
            total_size, downloaded_size, download_speed, state,
-           status_message, error_message, added_at, started_at, completed_at, category, priority
+           status_message, error_message, added_at, started_at, completed_at, category, tags, priority
     FROM downloads
     WHERE hash = ?
   `).get(hash) as any;
@@ -48,8 +49,8 @@ export function createDownload(download: Omit<Download, 'downloadSpeed'>): void 
   db.prepare(`
     INSERT INTO downloads (hash, name, type, original_link, debrided_link, debrid_torrent_id, save_path,
                           total_size, downloaded_size, state, status_message, error_message,
-                          added_at, started_at, completed_at, category, priority)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                          added_at, started_at, completed_at, category, tags, priority)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `).run(
     download.hash,
     download.name,
@@ -67,6 +68,7 @@ export function createDownload(download: Omit<Download, 'downloadSpeed'>): void 
     download.startedAt,
     download.completedAt,
     download.category,
+    download.tags.join(',') || null,
     download.priority
   );
 }
@@ -142,6 +144,14 @@ export function updateDownloadName(hash: string, name: string): void {
   `).run(name, hash);
 }
 
+export function updateDownloadTags(hash: string, tags: string[]): void {
+  const db = getDatabase();
+  db.prepare(`
+    UPDATE downloads SET tags = ?
+    WHERE hash = ?
+  `).run(tags.join(',') || null, hash);
+}
+
 export function deleteDownload(hash: string): void {
   const db = getDatabase();
   db.prepare('DELETE FROM downloads WHERE hash = ?').run(hash);
@@ -174,6 +184,7 @@ function mapRowToDownload(row: any): Download {
     startedAt: row.started_at,
     completedAt: row.completed_at,
     category: row.category,
+    tags: parseTags(row.tags),
     priority: row.priority,
   };
 }

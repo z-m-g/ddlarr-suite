@@ -22,6 +22,8 @@ const { fakeManager, dataPath } = vi.hoisted(() => {
     pause: vi.fn(),
     resume: vi.fn(),
     forceStart: vi.fn(),
+    addTags: vi.fn(),
+    removeTags: vi.fn(),
   };
   return { fakeManager, dataPath };
 });
@@ -49,6 +51,7 @@ function download(overrides: Partial<Download>): Download {
     startedAt: 1_700_000_000_000,
     completedAt: null,
     category: 'radarr',
+    tags: [],
     priority: 0,
     ...overrides,
   };
@@ -129,6 +132,27 @@ describe('torrents', () => {
     expect(((await authed({ url: '/api/v2/torrents/info?filter=completed' })).json() as Array<{ hash: string }>).map(t => t.hash)).toEqual(['BBB']);
   });
 
+  it('exposes tags and filters the list by tag', async () => {
+    fakeManager.downloads.push(download({ hash: 'AAA', tags: ['romarr-1', 'x'] }), download({ hash: 'BBB' }));
+    const hashes = async (query: string) => ((await authed({ url: `/api/v2/torrents/info?${query}` })).json() as Array<{ hash: string }>).map(t => t.hash);
+    expect((await authed({ url: '/api/v2/torrents/info' })).json()[0].tags).toBe('romarr-1, x');
+    expect(await hashes('tag=romarr-1')).toEqual(['AAA']);
+    expect(await hashes('tag=romarr')).toEqual([]);
+    expect(await hashes('tag=')).toEqual(['BBB']);
+    expect((await authed({ url: '/api/v2/torrents/tags' })).json()).toEqual(['romarr-1', 'x']);
+  });
+
+  it('adds and removes tags by hash', async () => {
+    const headers = { 'content-type': 'application/x-www-form-urlencoded' };
+    await authed({ method: 'POST', url: '/api/v2/torrents/addTags', payload: 'hashes=aaa%7Cbbb&tags=a%2C%20b', headers });
+    expect(fakeManager.addTags).toHaveBeenCalledWith(['AAA', 'BBB'], ['a', 'b']);
+    await authed({ method: 'POST', url: '/api/v2/torrents/removeTags', payload: 'hashes=aaa&tags=a', headers });
+    expect(fakeManager.removeTags).toHaveBeenCalledWith(['AAA'], ['a']);
+    // Only an explicit empty value removes every tag
+    expect((await authed({ method: 'POST', url: '/api/v2/torrents/removeTags', payload: 'hashes=aaa', headers })).statusCode).toBe(400);
+    expect(fakeManager.removeTags).toHaveBeenCalledTimes(1);
+  });
+
   it('looks up properties case-insensitively', async () => {
     fakeManager.downloads.push(download({ hash: 'ABC123' }));
     const res = await authed({ url: '/api/v2/torrents/properties?hash=abc123' });
@@ -142,6 +166,7 @@ describe('torrents', () => {
     const torrent = Buffer.from('d4:infod4:name4:testee');
     const body = Buffer.concat([
       Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="category"\r\n\r\nradarr\r\n`),
+      Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="tags"\r\n\r\nromarr-1, x,\r\n`),
       Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="paused"\r\n\r\nfalse\r\n`),
       Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="torrents"; filename="heat.torrent"\r\nContent-Type: application/x-bittorrent\r\n\r\n`),
       torrent,
@@ -151,18 +176,18 @@ describe('torrents', () => {
     expect(res.body).toBe('Ok.');
     expect(fakeManager.addTorrent).toHaveBeenCalledTimes(1);
     expect(fakeManager.addTorrent.mock.calls[0][0]).toEqual(torrent);
-    expect(fakeManager.addTorrent.mock.calls[0][1]).toEqual({ savePath: undefined, category: 'radarr', paused: false });
+    expect(fakeManager.addTorrent.mock.calls[0][1]).toEqual({ savePath: undefined, category: 'radarr', tags: ['romarr-1', 'x'], paused: false });
   });
 
   it('accepts URLs as a form, one per line', async () => {
     const res = await authed({
       method: 'POST', url: '/api/v2/torrents/add',
-      payload: 'urls=https%3A%2F%2Fa%2F1.torrent%0Ahttps%3A%2F%2Fa%2F2.torrent&category=sonarr&paused=true',
+      payload: 'urls=https%3A%2F%2Fa%2F1.torrent%0Ahttps%3A%2F%2Fa%2F2.torrent&category=sonarr&tags=a%2C%20b&paused=true',
       headers: { 'content-type': 'application/x-www-form-urlencoded' },
     });
     expect(res.body).toBe('Ok.');
     expect(fakeManager.addUrl.mock.calls.map(c => c[0])).toEqual(['https://a/1.torrent', 'https://a/2.torrent']);
-    expect(fakeManager.addUrl.mock.calls[0][1]).toEqual({ savePath: undefined, category: 'sonarr', paused: true });
+    expect(fakeManager.addUrl.mock.calls[0][1]).toEqual({ savePath: undefined, category: 'sonarr', tags: ['a', 'b'], paused: true });
   });
 
   it('deletes by hash list or all, normalising the case', async () => {

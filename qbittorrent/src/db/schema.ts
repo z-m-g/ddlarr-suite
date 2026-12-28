@@ -71,6 +71,13 @@ function initSchema(db: Database.Database): void {
     // Column already exists, ignore
   }
 
+  // Migration: Add tags column (comma separated, like the qBittorrent API)
+  try {
+    db.exec(`ALTER TABLE downloads ADD COLUMN tags TEXT`);
+  } catch {
+    // Column already exists, ignore
+  }
+
   // Sessions table
   db.exec(`
     CREATE TABLE IF NOT EXISTS sessions (
