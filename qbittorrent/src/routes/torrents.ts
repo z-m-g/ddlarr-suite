@@ -533,6 +533,7 @@ export async function torrentsRoutes(fastify: FastifyInstance): Promise<void> {
   for (const action of ['addTags', 'removeTags'] as const) {
     fastify.post(`/api/v2/torrents/${action}`, async (request, reply) => {
       const body = (request.body || {}) as { hashes?: string; tags?: string };
+      if (body.tags === undefined) return reply.status(400).send('Missing tags');
       const hashesParam = body.hashes || '';
       console.log(`[Torrents] POST /${action} hashes=${hashesParam} tags=${body.tags || ''}`);
       const hashes = hashesParam === 'all'

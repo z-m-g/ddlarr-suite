@@ -148,6 +148,9 @@ describe('torrents', () => {
     expect(fakeManager.addTags).toHaveBeenCalledWith(['AAA', 'BBB'], ['a', 'b']);
     await authed({ method: 'POST', url: '/api/v2/torrents/removeTags', payload: 'hashes=aaa&tags=a', headers });
     expect(fakeManager.removeTags).toHaveBeenCalledWith(['AAA'], ['a']);
+    // Only an explicit empty value removes every tag
+    expect((await authed({ method: 'POST', url: '/api/v2/torrents/removeTags', payload: 'hashes=aaa', headers })).statusCode).toBe(400);
+    expect(fakeManager.removeTags).toHaveBeenCalledTimes(1);
   });
 
   it('looks up properties case-insensitively', async () => {
