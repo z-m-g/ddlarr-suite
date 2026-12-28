@@ -2,6 +2,7 @@ import { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import * as fs from 'fs';
 import * as path from 'path';
 import { downloadManager } from '../services/download-manager.js';
+import { parseTags } from '../utils/tags.js';
 import { getConfig } from '../config.js';
 import { extractFilesFromTorrentBuffer } from '../utils/torrent.js';
 import type { Download, DownloadState } from '../types/download.js';
@@ -57,7 +58,7 @@ function toQBTorrentInfo(download: Download): QBTorrentInfo {
     seq_dl: false,
     f_l_piece_prio: false,
     category: download.category || '',
-    tags: '',
+    tags: download.tags.join(', '),
     super_seeding: false,
     force_start: false,
     save_path: download.savePath,
@@ -99,6 +100,7 @@ export async function torrentsRoutes(fastify: FastifyInstance): Promise<void> {
     const query = request.query as {
       filter?: string;
       category?: string;
+      tag?: string;
       hashes?: string;
       sort?: string;
       reverse?: string;
@@ -131,6 +133,12 @@ export async function torrentsRoutes(fastify: FastifyInstance): Promise<void> {
     // Filter by category
     if (query.category) {
       downloads = downloads.filter(d => d.category === query.category);
+    }
+
+    // Filter by tag (an empty value means "without tags", like qBittorrent)
+    if (query.tag !== undefined) {
+      const tag = query.tag.trim();
+      downloads = downloads.filter(d => tag ? d.tags.includes(tag) : d.tags.length === 0);
     }
 
     // Filter by hashes (normalize to uppercase)
@@ -238,6 +246,7 @@ export async function torrentsRoutes(fastify: FastifyInstance): Promise<void> {
       let urls = '';
       let savepath: string | undefined = undefined;  // Don't default - let download-manager handle category path
       let category = '';
+      let tags: string[] = [];
       let paused = false;
 
       const contentType = request.headers['content-type'] || '';
@@ -263,6 +272,9 @@ export async function torrentsRoutes(fastify: FastifyInstance): Promise<void> {
               case 'category':
                 category = part.value as string;
                 break;
+              case 'tags':
+                tags = parseTags(part.value as string);
+                break;
               case 'paused':
                 paused = part.value === 'true';
                 break;
@@ -275,6 +287,7 @@ export async function torrentsRoutes(fastify: FastifyInstance): Promise<void> {
         urls = body.urls || '';
         savepath = body.savepath || undefined;
         category = body.category || '';
+        tags = parseTags(body.tags);
         paused = body.paused === 'true';
       }
 
@@ -283,6 +296,7 @@ export async function torrentsRoutes(fastify: FastifyInstance): Promise<void> {
         await downloadManager.addTorrent(torrentData, {
           savePath: savepath,
           category,
+          tags,
           paused,
         });
       }
@@ -294,6 +308,7 @@ export async function torrentsRoutes(fastify: FastifyInstance): Promise<void> {
           await downloadManager.addUrl(url.trim(), {
             savePath: savepath,
             category,
+            tags,
             paused,
           });
         }
@@ -508,6 +523,25 @@ export async function torrentsRoutes(fastify: FastifyInstance): Promise<void> {
 
     return reply.send();
   });
+
+  // Get tags
+  fastify.get('/api/v2/torrents/tags', async (request, reply) => {
+    return reply.send([...new Set(downloadManager.getAll().flatMap(d => d.tags))].sort());
+  });
+
+  // Add / remove tags
+  for (const action of ['addTags', 'removeTags'] as const) {
+    fastify.post(`/api/v2/torrents/${action}`, async (request, reply) => {
+      const body = (request.body || {}) as { hashes?: string; tags?: string };
+      const hashesParam = body.hashes || '';
+      console.log(`[Torrents] POST /${action} hashes=${hashesParam} tags=${body.tags || ''}`);
+      const hashes = hashesParam === 'all'
+        ? downloadManager.getAll().map(d => d.hash)
+        : hashesParam.split('|').filter(h => h).map(h => h.toUpperCase());
+      downloadManager[action](hashes, parseTags(body.tags));
+      return reply.send();
+    });
+  }
 
   // Set category
   fastify.post('/api/v2/torrents/setCategory', async (request: FastifyRequest, reply: FastifyReply) => {

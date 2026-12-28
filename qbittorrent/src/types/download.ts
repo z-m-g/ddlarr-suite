@@ -27,6 +27,7 @@ export interface Download {
   startedAt: number | null;
   completedAt: number | null;
   category: string | null;
+  tags: string[];
   priority: number;
 }
 

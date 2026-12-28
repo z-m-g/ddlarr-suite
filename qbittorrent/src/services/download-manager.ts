@@ -195,7 +195,7 @@ class DownloadManager {
    */
   async addTorrent(
     torrentData: Buffer,
-    options: { savePath?: string; category?: string; paused?: boolean } = {}
+    options: { savePath?: string; category?: string; tags?: string[]; paused?: boolean } = {}
   ): Promise<string> {
     // Analyze torrent to determine type
     const analysis = analyzeTorrent(torrentData);
@@ -232,6 +232,7 @@ class DownloadManager {
         startedAt: null,
         completedAt: null,
         category: options.category || null,
+        tags: options.tags || [],
         priority: 0,
       };
 
@@ -272,6 +273,7 @@ class DownloadManager {
         startedAt: null,
         completedAt: null,
         category: options.category || null,
+        tags: options.tags || [],
         priority: 0,
       };
 
@@ -292,7 +294,7 @@ class DownloadManager {
    */
   async addUrl(
     url: string,
-    options: { savePath?: string; category?: string; paused?: boolean; name?: string } = {}
+    options: { savePath?: string; category?: string; tags?: string[]; paused?: boolean; name?: string } = {}
   ): Promise<string> {
     // Check if URL points to a .torrent file (HEAD, or GET when HEAD is refused)
     try {
@@ -354,6 +356,7 @@ class DownloadManager {
         startedAt: null,
         completedAt: null,
         category: options.category || null,
+        tags: options.tags || [],
         priority: 0,
       };
 
@@ -403,6 +406,7 @@ class DownloadManager {
       startedAt: null,
       completedAt: null,
       category: options.category || null,
+      tags: options.tags || [],
       priority: 0,
     };
 
@@ -494,6 +498,28 @@ class DownloadManager {
         // limit doesn't hold it back. startProcessing handles paused/resume.
         this.startProcessingInBackground(download);
       }
+    }
+  }
+
+  /**
+   * Add tags to downloads
+   */
+  addTags(hashes: string[], tags: string[]): void {
+    for (const hash of hashes) {
+      const download = repository.getDownloadByHash(hash);
+      if (!download) continue;
+      repository.updateDownloadTags(hash, [...new Set([...download.tags, ...tags])]);
+    }
+  }
+
+  /**
+   * Remove tags from downloads (every tag when the list is empty, like qBittorrent)
+   */
+  removeTags(hashes: string[], tags: string[]): void {
+    for (const hash of hashes) {
+      const download = repository.getDownloadByHash(hash);
+      if (!download) continue;
+      repository.updateDownloadTags(hash, tags.length > 0 ? download.tags.filter(t => !tags.includes(t)) : []);
     }
   }
 
